@@ -1,0 +1,82 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test-lambda:
+    name: Lint and Test Lambda
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          pip install -r lambda/requirements-dev.txt
+          pip install flake8
+      - name: Lint with flake8
+        run: flake8 lambda/ --max-line-length=120 --ignore=E501
+      - name: Run tests
+        run: |
+          cd lambda
+          python -m pytest test_handler.py -v
+
+  test-cdk-typescript:
+    name: Test CDK TypeScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Use Node.js 18
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: cdk-typescript/package-lock.json
+      - name: Install CDK dependencies
+        run: |
+          cd cdk-typescript
+          npm ci
+      - name: Run CDK tests
+        run: |
+          cd cdk-typescript
+          npm test
+
+  validate-cloudformation:
+    name: Validate CloudFormation Template
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+      - name: Validate CloudFormation template
+        run: |
+          aws cloudformation validate-template \
+            --template-body file://cloudformation/cloudformation.yaml
+
+  validate-terraform:
+    name: Validate Terraform
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.5.0
+      - name: Terraform Init
+        run: |
+          cd terraform
+          terraform init -backend=false
+      - name: Terraform Validate
+        run: |
+          cd terraform
+          terraform validate
