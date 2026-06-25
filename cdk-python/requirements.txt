@@ -2,7 +2,7 @@
 # This file specifies the Python dependencies needed for the CDK application
 
 # Core AWS CDK libraries
-aws-cdk-lib>=2.110.0,<3.0.0
+aws-cdk-lib>=2.260.0,<3.0.0
 constructs>=10.0.0,<11.0.0
 
 # Additional AWS services (included in aws-cdk-lib but listed for clarity)
