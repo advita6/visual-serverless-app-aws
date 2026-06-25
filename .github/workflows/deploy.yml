@@ -1,0 +1,46 @@
+name: Deploy to AWS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'dev'
+        type: choice
+        options: [dev, staging, prod]
+      iac_tool:
+        description: 'IaC tool to use'
+        required: true
+        default: 'cloudformation'
+        type: choice
+        options: [cloudformation, cdk-typescript, cdk-python, terraform]
+
+jobs:
+  deploy:
+    name: Deploy Serverless Stack
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'dev' }}
+    steps:
+      - uses: actions/checkout@v3
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION || 'us-east-1' }}
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - name: Deploy with selected IaC tool
+        run: |
+          chmod +x scripts/deploy.sh
+          ./scripts/deploy.sh \
+            --tool ${{ github.event.inputs.iac_tool || 'cloudformation' }} \
+            --stage ${{ github.event.inputs.environment || 'dev' }}
+      - name: Output Stack Information
+        run: |
+          echo "Deployment completed to ${{ github.event.inputs.environment || 'dev' }}"
