@@ -1,0 +1,21 @@
+# Default owner for all files
+* @advita6
+
+# CloudFormation templates
+/cloudformation/ @advita6
+
+# CDK implementations
+/cdk-typescript/ @advita6
+/cdk-python/ @advita6
+
+# Terraform
+/terraform/ @advita6
+
+# Lambda function
+/lambda/ @advita6
+
+# CI/CD workflows
+/.github/workflows/ @advita6
+
+# Documentation
+/docs/ @advita6
