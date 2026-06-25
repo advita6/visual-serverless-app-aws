@@ -33,4 +33,4 @@ jsonschema>=4.19.0
 
 # Type stubs for better IDE support
 types-boto3>=1.0.0
-boto3-stubs[apigateway,dynamodb,lambda,logs,sqs]>=1.28.0
+boto3-stubs[apigateway,dynamodb,lambda,logs,sqs]>=1.43.36
