@@ -1,0 +1,16 @@
+# Copy this file to backend.tf and fill in your S3 bucket details
+# for remote state management in team environments.
+#
+# Usage:
+#   cp backend.tf.example backend.tf
+#   terraform init
+
+terraform {
+  backend "s3" {
+    bucket         = "YOUR-TERRAFORM-STATE-BUCKET"
+    key            = "visual-serverless-app/terraform.tfstate"
+    region         = "us-east-1"
+    encrypt        = true
+    dynamodb_table = "YOUR-TERRAFORM-LOCK-TABLE"
+  }
+}
