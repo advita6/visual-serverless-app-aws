@@ -33,7 +33,7 @@ jobs:
             README.md CHANGELOG.md LICENSE Makefile \
             --exclude "*/node_modules/*" --exclude "*/.venv/*" --exclude "*/cdk.out/*"
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           name: Release ${{ steps.version.outputs.VERSION }}
           body: ${{ steps.changelog.outputs.NOTES }}
